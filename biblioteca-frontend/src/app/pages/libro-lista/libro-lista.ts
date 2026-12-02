@@ -45,7 +45,6 @@ export class LibroLista implements OnInit {
   @ViewChild('buscadorRef') private buscadorRef?: ElementRef<HTMLInputElement>;
 
   protected readonly esAdmin = this.auth.esAdmin;
-  protected readonly sesion = this.auth.sesion;
 
   protected readonly libros = signal<Libro[]>([]);
   protected readonly ejemplares = signal<Ejemplar[]>([]);
@@ -56,11 +55,6 @@ export class LibroLista implements OnInit {
   protected readonly orden = signal<OrdenCatalogo>('recientes');
   protected readonly vista = signal<'grid' | 'tabla'>('grid');
   protected readonly libroSeleccionado = signal<Libro | null>(null);
-
-  protected readonly primerNombre = computed(() => {
-    const nombre = this.sesion()?.nombre?.trim() ?? '';
-    return nombre.split(/\s+/)[0] || 'Lector';
-  });
 
   protected readonly ejemplaresPorLibro = computed(() => {
     const mapa = new Map<number, Ejemplar[]>();
@@ -83,17 +77,9 @@ export class LibroLista implements OnInit {
     return new Set(autores).size;
   });
 
-  protected readonly totalEjemplares = computed(() => this.ejemplares().length);
-
   protected readonly totalDisponibles = computed(
     () => this.ejemplares().filter((e) => e.estado === 'DISPONIBLE').length
   );
-
-  protected readonly porcentajeDisponibilidad = computed(() => {
-    const total = this.totalEjemplares();
-    if (!total) return 0;
-    return Math.round((this.totalDisponibles() / total) * 100);
-  });
 
   protected readonly ejemplaresDelSeleccionado = computed(() => {
     const libro = this.libroSeleccionado();

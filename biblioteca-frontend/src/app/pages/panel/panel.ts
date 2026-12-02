@@ -5,7 +5,6 @@ import { Ejemplar } from '../../models/ejemplar';
 import { Libro } from '../../models/libro';
 import { Prestamo } from '../../models/prestamo';
 import { Socio } from '../../models/socio';
-import { AuthService } from '../../services/auth.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { EjemplarService } from '../../services/ejemplar.service';
 import { LibroService } from '../../services/libro.service';
@@ -28,9 +27,7 @@ export class Panel implements OnInit {
   private readonly prestamoService = inject(PrestamoService);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
-  private readonly auth = inject(AuthService);
 
-  protected readonly sesion = this.auth.sesion;
   protected readonly libros = signal<Libro[]>([]);
   protected readonly ejemplares = signal<Ejemplar[]>([]);
   protected readonly socios = signal<Socio[]>([]);

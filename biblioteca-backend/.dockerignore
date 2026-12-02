@@ -1,0 +1,8 @@
+# Nunca meter secretos ni compilados locales en la imagen
+.env
+target/
+.idea/
+.vscode/
+*.iml
+postman/
+HELP.md

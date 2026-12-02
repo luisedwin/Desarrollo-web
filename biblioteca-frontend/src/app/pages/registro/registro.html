@@ -1,74 +1,54 @@
 <div class="registro-wrapper anim-fade">
   <div class="registro-shell">
 
-    <!-- Panel Izquierdo: Beneficios de Membresía -->
+    <!-- Panel Izquierdo: Beneficios simples -->
     <aside class="registro-aside">
-      <div class="aside-orb orb-1"></div>
-      <div class="aside-orb orb-2"></div>
-
       <div class="aside-top">
-        <div class="hero-badge-alt">
-          <span class="badge-dot"></span>
-          <span>MEMBRESÍA DE LECTOR</span>
-        </div>
-        <h2>Únete a la comunidad Athenaeum</h2>
+        <span class="card-eyebrow">Membresía gratuita</span>
+        <h2>Únete a Athenaeum</h2>
         <p>
-          Crea tu carnet digital de lector en segundos y disfruta del acceso organizado al catálogo bibliográfico.
+          Crea tu cuenta en pocos segundos para explorar los libros disponibles y consultar tus préstamos.
         </p>
       </div>
 
       <div class="aside-perks">
         <div class="perk-card">
           <div class="perk-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
           <div>
-            <strong>Exploración instantánea</strong>
-            <span>Filtra obras por autor, título, ISBN o disponibilidad real.</span>
+            <strong>Busca libros rápido</strong>
+            <span>Filtra por título, autor o disponibilidad al instante.</span>
           </div>
         </div>
 
         <div class="perk-card">
           <div class="perk-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-          </div>
-          <div>
-            <strong>Ubicación exacta en estante</strong>
-            <span>Consulta qué copias están listas para retirar en sala.</span>
-          </div>
-        </div>
-
-        <div class="perk-card">
-          <div class="perk-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
           </div>
           <div>
-            <strong>Historial y recordatorios</strong>
-            <span>Visualiza tus préstamos activos y días restantes de devolución.</span>
+            <strong>Controla tus préstamos</strong>
+            <span>Revisa tus libros activos y fechas de devolución.</span>
           </div>
         </div>
       </div>
 
       <div class="aside-footer">
-        <span>Registro gratuito · Activación inmediata</span>
+        <span>Registro gratuito · Acceso inmediato</span>
       </div>
     </aside>
 
     <!-- Panel Derecho: Formulario -->
     <section class="registro-card">
       <div class="registro-header">
-        <span class="card-eyebrow">ALTA DE NUEVO SOCIO</span>
-        <h1>Crear Cuenta de Lector</h1>
-        <p>Completa tus datos personales para generar tu ficha de miembro.</p>
+        <h1>Crear cuenta</h1>
+        <p>Completa tus datos para comenzar a usar la biblioteca.</p>
       </div>
 
       @if (error()) {

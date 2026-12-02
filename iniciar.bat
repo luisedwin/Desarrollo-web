@@ -1,117 +1,225 @@
 @echo off
+setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
-title Iniciar Sistema de Biblioteca
+title Athenaeum - Iniciar Sistema de Biblioteca
 
+echo.
 echo ===============================================================================
-echo                SISTEMA DE GESTION DE BIBLIOTECA - INICIO
+echo                  ATHENAEUM - SISTEMA DE GESTION DE BIBLIOTECA
 echo ===============================================================================
 echo.
 
-:: Asegurarse de estar en la carpeta raíz del proyecto
+:: Ubicarse en la carpeta raiz del proyecto
 cd /d "%~dp0"
 
 :: -------------------------------------------------------------------------------
-:: 1. VERIFICAR Y ARRANCAR POSTGRESQL
+:: [1/5] VERIFICAR CONFIGURACION .env Y POSTGRESQL
 :: -------------------------------------------------------------------------------
-echo [1/3] Verificando servicio de PostgreSQL...
-powershell -NoProfile -Command "if ((Get-Service *postgres* -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running').Count -gt 0) { exit 0 } else { exit 1 }"
-if %errorlevel% equ 0 (
-    echo       [OK] PostgreSQL ya se encuentra en ejecucion.
-) else (
-    echo       [*] Intentando iniciar servicio de PostgreSQL...
-    powershell -NoProfile -Command "Start-Service *postgres* -ErrorAction SilentlyContinue"
-    powershell -NoProfile -Command "if ((Get-Service *postgres* -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running').Count -gt 0) { exit 0 } else { exit 1 }"
-    if %errorlevel% equ 0 (
-        echo       [OK] PostgreSQL iniciado correctamente.
-    ) else (
-        echo       [AVISO] No se pudo iniciar el servicio de PostgreSQL en segundo plano.
-        echo       Si no esta corriendo, asegurate de abrirlo o iniciar tu servicio en pgAdmin.
-    )
-)
-echo.
+echo [1/5] Verificando configuracion y base de datos PostgreSQL...
 
-:: -------------------------------------------------------------------------------
-:: 2. VERIFICAR DEPENDENCIAS DEL FRONTEND
-:: -------------------------------------------------------------------------------
-if not exist "biblioteca-frontend\node_modules\" (
-    echo [!] Dependencias de Node no encontradas. Ejecutando 'npm install'...
-    cd /d "%~dp0biblioteca-frontend"
-    call npm install
-    cd /d "%~dp0"
-    echo.
-)
-
-:: -------------------------------------------------------------------------------
-:: 2.5 VERIFICAR JAVA_HOME (corrige rutas rotas automáticamente)
-:: -------------------------------------------------------------------------------
-if exist "%JAVA_HOME%\bin\java.exe" goto :java_ok
-for /f "delims=" %%J in ('where java 2^>nul') do (
-    for %%D in ("%%~dpJ..") do set "JAVA_HOME=%%~fD"
-    goto :java_ok
-)
-:java_ok
-if exist "%JAVA_HOME%\bin\java.exe" (
-    echo       [OK] Java detectado en: %JAVA_HOME%
-) else (
-    echo       [ERROR] No se encontro Java JDK 17+. Instala JDK 17 o superior para iniciar el Backend.
+if not exist "biblioteca-backend\.env" (
+    echo       [ERROR] No se encontro el archivo "biblioteca-backend\.env".
+    echo       Crea ese archivo con DB_URL, DB_USER, DB_PASSWORD y JWT_SECRET.
     echo.
     pause
     exit /b 1
 )
+
+set "DB_TARGET="
+for /f "usebackq tokens=1,* delims==" %%A in ("biblioteca-backend\.env") do (
+    if /i "%%A"=="DB_URL" set "DB_TARGET=%%B"
+)
+echo       [OK] Archivo .env detectado.
+if defined DB_TARGET echo       [OK] Base de datos configurada: !DB_TARGET!
+
+powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 5432); $c.Close(); exit 0 } catch { exit 1 }"
+if !errorlevel! equ 0 goto :pg_ok
+
+echo       [*] Puerto 5432 inactivo. Intentando iniciar servicio de PostgreSQL...
+powershell -NoProfile -Command "Start-Service *postgres* -ErrorAction SilentlyContinue" >nul 2>&1
+ping -n 3 127.0.0.1 >nul
+powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 5432); $c.Close(); exit 0 } catch { exit 1 }"
+if !errorlevel! equ 0 goto :pg_started
+
+echo       [ERROR] PostgreSQL no esta respondiendo en localhost:5432.
+echo       Abre Servicios de Windows o pgAdmin e inicia el servicio de PostgreSQL.
 echo.
+pause
+exit /b 1
 
-:: -------------------------------------------------------------------------------
-:: 3. ARRANCAR BACKEND (Spring Boot en puerto 8080)
-:: -------------------------------------------------------------------------------
-echo [2/3] Levantando Backend (Spring Boot en puerto 8080)...
-start "Biblioteca - Backend (Spring Boot)" cmd /k "cd /d ""%~dp0biblioteca-backend"" && title Backend (Spring Boot :8080) && mvnw.cmd spring-boot:run"
-echo       - Ventana del Backend iniciada en segundo plano.
+:pg_started
+echo       [OK] Servicio de PostgreSQL iniciado correctamente.
+goto :step_java
+
+:pg_ok
+echo       [OK] PostgreSQL activo y respondiendo en el puerto 5432.
+
+:step_java
 echo.
+:: -------------------------------------------------------------------------------
+:: [2/5] VERIFICAR JAVA JDK 17+
+:: -------------------------------------------------------------------------------
+echo [2/5] Verificando entorno Java JDK 17 o superior...
 
-:: -------------------------------------------------------------------------------
-:: 4. ARRANCAR FRONTEND (Angular en puerto 4200)
-:: -------------------------------------------------------------------------------
-echo [3/3] Levantando Frontend (Angular en puerto 4200)...
-start "Biblioteca - Frontend (Angular)" cmd /k "cd /d ""%~dp0biblioteca-frontend"" && title Frontend (Angular :4200) && npm start"
-echo       - Ventana del Frontend iniciada en segundo plano.
-echo.
+set "DETECTED_JAVA_HOME="
+set "TMP_JAVA=%TEMP%\athenaeum_java_home.tmp"
+del /f /q "%TMP_JAVA%" >nul 2>&1
 
-:: -------------------------------------------------------------------------------
-:: 5. ESPERAR A QUE BACKEND Y FRONTEND ESTEN LISTOS Y ABRIR NAVEGADOR
-:: -------------------------------------------------------------------------------
-echo ===============================================================================
-echo Esperando a que el Backend (:8080) y Frontend (:4200) esten listos...
-echo (Esto suele tomar entre 8 y 20 segundos)
-echo ===============================================================================
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$candidates = @(); $roots = @('C:\Program Files\Microsoft', 'C:\Program Files\Eclipse Adoptium', 'C:\Program Files\Java', 'C:\Program Files\AdoptOpenJDK', 'C:\Program Files\Zulu'); foreach ($r in $roots) { if (Test-Path $r) { Get-ChildItem $r -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'jdk-?(17|21)' } | Sort-Object Name -Descending | ForEach-Object { $candidates += $_.FullName } } }; if ($env:JAVA_HOME) { $candidates += $env:JAVA_HOME }; $w = (Get-Command java -ErrorAction SilentlyContinue).Source; if ($w) { $candidates += (Split-Path (Split-Path $w -Parent) -Parent) }; foreach ($c in ($candidates | Select-Object -Unique)) { $exe = Join-Path $c 'bin\java.exe'; if (Test-Path $exe) { $out = (& $exe -version 2>&1) -join ' '; if ($out -match 'version .(\d+)') { if ([int]$Matches[1] -ge 17) { $c; break } } } }" > "%TMP_JAVA%" 2>nul
 
-for /L %%i in (1,1,45) do (
-    curl.exe -s -o nul http://localhost:8080 && curl.exe -s -o nul http://localhost:4200 && goto :abrir_web
-    <nul set /p="."
-    timeout /t 2 /nobreak >nul
+if exist "%TMP_JAVA%" (
+    set /p DETECTED_JAVA_HOME=<"%TMP_JAVA%"
+    del /f /q "%TMP_JAVA%" >nul 2>&1
 )
 
-:abrir_web
-echo.
-echo.
-echo [*] Servidores listos. Abriendo navegador...
-start http://localhost:4200
+if not defined DETECTED_JAVA_HOME (
+    echo       [ERROR] No se encontro Java JDK 17 o superior instalado.
+    echo       Instala Microsoft OpenJDK 17+ o Eclipse Temurin 17+ e intenta de nuevo.
+    echo.
+    pause
+    exit /b 1
+)
 
+set "JAVA_HOME=!DETECTED_JAVA_HOME!"
+set "PATH=!JAVA_HOME!\bin;!PATH!"
+echo       [OK] JDK compatible detectado: !JAVA_HOME!
+echo.
+
+:: -------------------------------------------------------------------------------
+:: [3/5] VERIFICAR NODE.JS Y DEPENDENCIAS DEL FRONTEND
+:: -------------------------------------------------------------------------------
+echo [3/5] Verificando Node.js y dependencias del Frontend...
+
+where npm >nul 2>&1
+if !errorlevel! neq 0 (
+    echo       [ERROR] No se encontro Node.js o npm en el sistema.
+    echo       Instala Node.js LTS desde https://nodejs.org
+    echo.
+    pause
+    exit /b 1
+)
+
+if not exist "biblioteca-frontend\node_modules\" (
+    echo       [*] Instalando paquetes del Frontend por primera vez...
+    pushd "biblioteca-frontend"
+    call npm install
+    if !errorlevel! neq 0 (
+        popd
+        echo       [ERROR] Fallo la instalacion de dependencias de Node.js.
+        echo.
+        pause
+        exit /b 1
+    )
+    popd
+)
+echo       [OK] Dependencias del Frontend listas.
+echo.
+
+:: -------------------------------------------------------------------------------
+:: [4/5] LEVANTAR BACKEND :8080 Y FRONTEND :4200
+:: -------------------------------------------------------------------------------
+echo [4/5] Iniciando servidores...
+
+call :check_http "http://localhost:8080/api/v1/salud"
+if !HTTP_OK! equ 1 goto :backend_ya_activo
+start "Athenaeum - Backend" /D "%~dp0biblioteca-backend" cmd /k "title Athenaeum - Backend :8080 && mvnw.cmd spring-boot:run"
+echo       [*] Backend Spring Boot iniciado en ventana independiente :8080.
+goto :check_frontend_start
+
+:backend_ya_activo
+echo       [OK] Backend ya estaba activo en http://localhost:8080
+
+:check_frontend_start
+call :check_http "http://localhost:4200"
+if !HTTP_OK! equ 1 goto :frontend_ya_activo
+start "Athenaeum - Frontend" /D "%~dp0biblioteca-frontend" cmd /k "title Athenaeum - Frontend :4200 && npm start"
+echo       [*] Frontend Angular iniciado en ventana independiente :4200.
+goto :esperar_servidores
+
+:frontend_ya_activo
+echo       [OK] Frontend ya estaba activo en http://localhost:4200
+
+:: -------------------------------------------------------------------------------
+:: [5/5] ESPERAR VERIFICACION REAL DE AMBOS SERVICIOS
+:: -------------------------------------------------------------------------------
+:esperar_servidores
+echo.
+echo [5/5] Comprobando estado de los servicios. Puede tardar entre 10 y 35 segundos...
+set "BACKEND_OK=0"
+set "FRONTEND_OK=0"
+set /a INTENTOS=0
+
+:esperar_loop
+set /a INTENTOS+=1
+
+if "!BACKEND_OK!"=="0" (
+    call :check_http "http://localhost:8080/api/v1/salud"
+    if !HTTP_OK! equ 1 set "BACKEND_OK=1"
+)
+
+if "!FRONTEND_OK!"=="0" (
+    call :check_http "http://localhost:4200"
+    if !HTTP_OK! equ 1 set "FRONTEND_OK=1"
+)
+
+if "!BACKEND_OK!"=="1" if "!FRONTEND_OK!"=="1" goto :servidores_listos
+if !INTENTOS! geq 45 goto :inicio_incompleto
+
+<nul set /p="."
+ping -n 3 127.0.0.1 >nul
+goto :esperar_loop
+
+:inicio_incompleto
+echo.
 echo.
 echo ===============================================================================
-echo                       TODO ENCENDIDO Y OPERATIVO
+echo                        ATENCION: INICIO INCOMPLETO
 echo ===============================================================================
-echo  - Aplicacion Web: http://localhost:4200
-echo    * Si ya tienes sesion guardada: Entraras de frente a la pagina (libros).
-echo    * Si no has iniciado sesion:    Te mandara directo al Inicio de Sesion.
-echo.
-echo  - Backend API:    http://localhost:8080
-echo.
-echo  Credenciales de acceso:
-echo    * Usuario (Lector):  Cualquier correo de usuario permite autocompletar
-echo                         (Ej: usuario@biblioteca.com o tu correo de lector registrado)
-echo    * Administrador:     admin@biblioteca.com / admin1234 (Autocompletado no permitido)
-echo.
-echo  * Nota: Para apagar los servidores cuando termines, ejecuta 'detener.bat'.
+if "!BACKEND_OK!"=="1" (
+    echo   [OK]    Backend  : http://localhost:8080
+) else (
+    echo   [ERROR] Backend  : No respondio en el puerto 8080. Revisa la ventana Backend.
+)
+if "!FRONTEND_OK!"=="1" (
+    echo   [OK]    Frontend : http://localhost:4200
+) else (
+    echo   [ERROR] Frontend : No respondio en el puerto 4200. Revisa la ventana Frontend.
+)
 echo ===============================================================================
 echo.
 pause
+exit /b 1
+
+:servidores_listos
+echo.
+echo.
+echo [*] Ambos servicios estan en linea. Abriendo Athenaeum en el navegador...
+start "" "http://localhost:4200"
+
+echo.
+echo ===============================================================================
+echo                         ATHENAEUM LISTO Y OPERATIVO
+echo ===============================================================================
+echo.
+echo   Aplicacion Web : http://localhost:4200
+echo   API Backend    : http://localhost:8080/api/v1/salud
+if defined DB_TARGET echo   Base de Datos  : !DB_TARGET!
+echo.
+echo   Acceso:
+echo     - Lector demo    : Usa el boton "Probar como lector" en la pantalla de login.
+echo     - Administrador  : Usa el correo y clave configurados en biblioteca-backend\.env
+echo.
+echo   Para apagar los servidores limpiamente, ejecuta "detener.bat".
+echo ===============================================================================
+echo.
+pause
+endlocal
+exit /b 0
+
+:: Subrutina segura para comprobar HTTP 200 sin pipelines en bloques if
+:check_http
+set "HTTP_OK=0"
+set "HTTP_CODE=000"
+for /f "delims=" %%C in ('curl.exe -s --max-time 2 -o nul -w "%%{http_code}" "%~1" 2^>nul') do set "HTTP_CODE=%%C"
+if "!HTTP_CODE!"=="200" set "HTTP_OK=1"
+exit /b 0

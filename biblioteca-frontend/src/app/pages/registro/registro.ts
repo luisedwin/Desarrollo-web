@@ -74,8 +74,10 @@ export class Registro {
     this.enviando.set(true);
     this.error.set(null);
 
-    const { confirmacion, ...valores } = this.form.getRawValue();
-    this.auth.registrar({ ...valores, telefono: valores.telefono.trim() || null }).subscribe({
+    const { nombre, apellido, documento, email, telefono, password } = this.form.getRawValue();
+    this.auth
+      .registrar({ nombre, apellido, documento, email, password, telefono: telefono.trim() || null })
+      .subscribe({
       next: (sesion) => {
         this.toast.exito(
           '¡Membresía creada!',

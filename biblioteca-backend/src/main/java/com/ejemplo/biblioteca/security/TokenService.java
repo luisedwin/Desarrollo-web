@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 
 // Genera el token JWT firmado que el frontend envía en cada petición
 @Service
@@ -28,17 +29,21 @@ public class TokenService {
 
     public AuthResponse generar(Usuario usuario) {
         Instant ahora = Instant.now();
-        Instant expira = ahora.plus(horasValidez, ChronoUnit.HOURS);
+        Instant expira = Objects.requireNonNull(ahora.plus(horasValidez, ChronoUnit.HOURS));
+        String correo = Objects.requireNonNull(usuario.getEmail(), "El correo del usuario es obligatorio");
+        List<String> roles = Objects.requireNonNull(List.of(usuario.getRol().name()));
+        String nombreVisible = Objects.requireNonNull(usuario.getNombreVisible());
+
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("biblioteca-backend")
                 .issuedAt(ahora)
                 .expiresAt(expira)
-                .subject(usuario.getEmail())
-                .claim("roles", List.of(usuario.getRol().name()))
-                .claim("nombre", usuario.getNombreVisible())
+                .subject(correo)
+                .claim("roles", roles)
+                .claim("nombre", nombreVisible)
                 .build();
         JwsHeader cabecera = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(cabecera, claims)).getTokenValue();
-        return new AuthResponse(token, expira, usuario.getEmail(), usuario.getNombreVisible(), usuario.getRol());
+        return new AuthResponse(token, expira, correo, nombreVisible, usuario.getRol());
     }
 }

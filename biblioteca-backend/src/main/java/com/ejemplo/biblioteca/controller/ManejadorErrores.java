@@ -3,6 +3,7 @@ package com.ejemplo.biblioteca.controller;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,6 +30,11 @@ public class ManejadorErrores {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<String> jsonInvalido() {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("El formato de los datos enviados no es válido");
+    }
+
     // Reglas de negocio: ejemplar no disponible, préstamo ya devuelto, etc.
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<String> conflicto(IllegalStateException e) {
@@ -37,7 +43,7 @@ public class ManejadorErrores {
 
     // Restricciones de la BD: valores únicos repetidos o registros en uso por otra tabla
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<String> integridad(DataIntegrityViolationException e) {
+    public ResponseEntity<String> integridad() {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body("No se pudo completar: hay un dato duplicado o el registro está en uso");
     }

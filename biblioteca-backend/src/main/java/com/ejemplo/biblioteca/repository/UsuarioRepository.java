@@ -16,5 +16,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     boolean existsByRol(Rol rol);
 
+    long countByRolAndActivoTrue(Rol rol);
+
     boolean existsBySocioId(Long socioId);
 }

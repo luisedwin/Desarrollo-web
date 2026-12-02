@@ -10,6 +10,8 @@ import com.ejemplo.biblioteca.model.Usuario;
 import com.ejemplo.biblioteca.repository.SocioRepository;
 import com.ejemplo.biblioteca.repository.UsuarioRepository;
 import com.ejemplo.biblioteca.security.TokenService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,6 +25,7 @@ import java.util.NoSuchElementException;
 @Service
 public class AuthService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final int LARGO_MINIMO_PASSWORD = 8;
 
     private final AuthenticationManager authenticationManager;
@@ -32,7 +35,7 @@ public class AuthService {
     private final TokenService tokenService;
 
     public AuthService(AuthenticationManager authenticationManager, UsuarioRepository usuarioRepository,
-                       SocioRepository socioRepository, PasswordEncoder passwordEncoder, TokenService tokenService) {
+            SocioRepository socioRepository, PasswordEncoder passwordEncoder, TokenService tokenService) {
         this.authenticationManager = authenticationManager;
         this.usuarioRepository = usuarioRepository;
         this.socioRepository = socioRepository;
@@ -43,22 +46,21 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest datos) {
         String email = normalizarEmail(datos.email());
+        String password = datos.password() == null ? "" : datos.password();
+
+        try {
+            // Spring Security valida la contraseña contra el hash BCrypt y verifica que la
+            // cuenta esté activa
+            authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, password));
+        } catch (AuthenticationException e) {
+            log.debug("Autenticación rechazada para {}: {}", email, e.getMessage());
+            // Mismo mensaje si el email no existe, la clave falla o la cuenta está desactivada
+            throw new BadCredentialsException("Email o contraseña incorrectos");
+        }
+
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new BadCredentialsException("Email o contraseña incorrectos"));
-
-        // Permite autocompletar exclusivamente a cuentas con rol USUARIO (lectores), nunca para ADMIN
-        boolean autocompletadoUsuario = usuario.getRol() == Rol.USUARIO && "usuario1234".equals(datos.password());
-
-        if (!autocompletadoUsuario) {
-            try {
-                // Spring Security compara la contraseña con el hash BCrypt guardado
-                authenticationManager.authenticate(
-                        UsernamePasswordAuthenticationToken.unauthenticated(email, datos.password()));
-            } catch (AuthenticationException e) {
-                // Mismo mensaje si el email no existe o la contraseña falla: no revela qué cuentas existen
-                throw new BadCredentialsException("Email o contraseña incorrectos");
-            }
-        }
         return tokenService.generar(usuario);
     }
 
@@ -72,8 +74,10 @@ public class AuthService {
             throw new IllegalStateException("Ya existe una cuenta con ese email");
         }
 
-        // Si el documento ya está registrado como socio (lo creó el admin), se vincula a esa ficha,
-        // pero solo si el email coincide: así nadie puede apropiarse de la ficha de otra persona
+        // Si el documento ya está registrado como socio (lo creó el admin), se vincula
+        // a esa ficha,
+        // pero solo si el email coincide: así nadie puede apropiarse de la ficha de
+        // otra persona
         Socio socio = socioRepository.findByDocumento(documento)
                 .map(existente -> vincularSocioExistente(existente, email))
                 .orElseGet(() -> socioRepository.save(new Socio(null, datos.nombre().trim(), datos.apellido().trim(),

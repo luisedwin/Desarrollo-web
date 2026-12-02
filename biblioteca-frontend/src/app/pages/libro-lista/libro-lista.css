@@ -12,16 +12,16 @@
 }
 
 .select-orden {
-  min-width: 210px;
+  min-width: 175px;
 }
 
 .toolbar-subrow {
-  padding-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .resultados-info {
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
@@ -32,8 +32,8 @@
 /* ==================== ESTANTERÍA 3D ==================== */
 .libros-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 20px;
 }
 
 .libro-card {
@@ -94,7 +94,7 @@
 }
 
 .libro-cuerpo {
-  padding: 18px 20px 20px;
+  padding: 15px 16px 16px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -108,51 +108,19 @@
   gap: 8px;
 }
 
-.libro-meta-fila {
-  display: flex;
-  align-items: center;
-  min-height: 28px;
-}
-
-.isbn-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  padding: 4px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.isbn-copy-btn:hover {
-  color: var(--accent-gold);
-  border-color: rgba(234, 179, 73, 0.35);
-  background: var(--accent-gold-soft);
-}
-
 .libro-pie {
   margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.btn-ficha {
-  background: transparent;
-}
-
-.btn-ejemplares {
+.btn-ver-libro {
   flex: 1;
+  justify-content: center;
 }
 
-.btn-ejemplares:hover {
+.btn-ver-libro:hover {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
   color: #ffffff;

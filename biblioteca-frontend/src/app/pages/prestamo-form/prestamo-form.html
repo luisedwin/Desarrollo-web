@@ -45,12 +45,10 @@
         <span>Ejemplar Físico a Prestar <span class="label-req">*</span></span>
         <select formControlName="ejemplarId" [class.invalido]="invalido('ejemplarId')">
           <option [ngValue]="null" disabled>
-            {{ ejemplares().length ? 'Selecciona una copia disponible…' : 'No existen ejemplares disponibles en este
-            momento' }}
+            {{ ejemplares().length ? 'Selecciona una copia disponible…' : 'No existen ejemplares disponibles en este momento' }}
           </option>
           @for (ejemplar of ejemplares(); track ejemplar.id) {
-          <option [ngValue]="ejemplar.id">{{ ejemplar.codigo }} — {{ ejemplar.libro.titulo }} ({{ ejemplar.ubicacion ??
-            'Depósito' }})</option>
+          <option [ngValue]="ejemplar.id">{{ ejemplar.codigo }} — {{ ejemplar.libro.titulo }} ({{ ejemplar.ubicacion ?? 'Depósito' }})</option>
           }
         </select>
         @if (invalido('ejemplarId')) {

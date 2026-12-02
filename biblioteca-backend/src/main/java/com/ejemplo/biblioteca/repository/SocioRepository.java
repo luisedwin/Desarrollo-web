@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface SocioRepository extends JpaRepository<Socio, Long> {
 
     Optional<Socio> findByDocumento(String documento);
+
+    long countByActivoTrue();
 }

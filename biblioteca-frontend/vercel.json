@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/biblioteca-frontend/browser",
+  "rewrites": [
+    {
+      "source": "/api/:ruta*",
+      "destination": "https://TU-BACKEND.onrender.com/api/:ruta*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

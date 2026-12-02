@@ -407,45 +407,28 @@ a {
 .catalogo-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 
 .page-hero {
   position: relative;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
+  align-items: center;
+  gap: 18px;
   flex-wrap: wrap;
-  padding: 30px 32px;
-  border-radius: 22px;
+  padding: 20px 24px;
+  border-radius: 16px;
   background: var(--hero-gradient);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
-}
-
-.page-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(ellipse 65% 90% at 85% 20%, black 10%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 65% 90% at 85% 20%, black 10%, transparent 75%);
-  pointer-events: none;
-}
-
-[data-theme="light"] .page-hero::after {
-  background-image: linear-gradient(to right, rgba(20, 24, 33, 0.04) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(20, 24, 33, 0.04) 1px, transparent 1px);
 }
 
 .page-hero-texto {
   position: relative;
   z-index: 1;
-  max-width: 680px;
+  max-width: 660px;
 }
 
 .page-hero-acciones {
@@ -460,70 +443,85 @@ a {
 .hero-tag {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
   color: var(--accent-gold);
   text-transform: uppercase;
-  margin-bottom: 10px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--accent-gold-soft);
-  border: 1px solid rgba(234, 179, 73, 0.24);
+  margin-bottom: 6px;
 }
 
 .page-hero h1 {
-  font-size: clamp(1.8rem, 3vw, 2.45rem);
-  line-height: 1.12;
-  margin-bottom: 8px;
+  font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+  line-height: 1.18;
+  margin-bottom: 4px;
 }
 
 .catalogo-sub {
   color: var(--text-secondary);
-  font-size: 0.96rem;
-  line-height: 1.55;
-  max-width: 640px;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  max-width: 580px;
+}
+
+.inline-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.inline-stats strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.inline-stats-sep {
+  opacity: 0.45;
 }
 
 .btn-nuevo {
-  padding: 11px 20px;
-  font-size: 0.92rem;
+  padding: 10px 18px;
+  font-size: 0.88rem;
 }
 
 /* ---------- Métricas KPI ---------- */
 .metricas-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 14px;
 }
 
 .metrica-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 20px 22px;
+  border-radius: 14px;
+  padding: 15px 18px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.22s ease,
-              border-color 0.22s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
 .metrica-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--border-medium);
   box-shadow: var(--shadow-md);
 }
 
 .metrica-icono {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -606,11 +604,11 @@ a {
 .toolbar-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  padding: 16px 20px;
-  border-radius: 18px;
+  padding: 13px 16px;
+  border-radius: 14px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -1295,8 +1293,8 @@ input[type="checkbox"]:checked {
 /* ---------- 3D Editorial Book Cover (Compartida en Catálogo, Modal & Preview) ---------- */
 .book-jacket {
   position: relative;
-  height: 215px;
-  padding: 20px 20px 20px 28px;
+  height: 192px;
+  padding: 18px 18px 18px 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

@@ -7,14 +7,13 @@ import com.ejemplo.biblioteca.model.Usuario;
 import com.ejemplo.biblioteca.repository.LibroRepository;
 import com.ejemplo.biblioteca.repository.SocioRepository;
 import com.ejemplo.biblioteca.repository.UsuarioRepository;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 // Datos mínimos al arrancar: libros de ejemplo (si no hay), cuenta de administrador y cuenta de usuario lector
 @Component
@@ -44,7 +43,7 @@ public class DatosIniciales implements CommandLineRunner {
     }
 
     @Override
-    public void run(String... args) {
+    public void run(String @NonNull... args) {
         crearLibrosDeEjemplo();
         crearAdministrador();
         crearUsuarioLector();
@@ -54,11 +53,9 @@ public class DatosIniciales implements CommandLineRunner {
         if (libroRepository.count() > 0) {
             return;
         }
-        libroRepository.saveAll(List.of(
-                new Libro(null, "Cien Años de Soledad", "Gabriel García Márquez", "978-0307474728", 1967),
-                new Libro(null, "Clean Code", "Robert C. Martin", "978-0132350884", 2008),
-                new Libro(null, "El Quijote", "Miguel de Cervantes", "978-8424116286", 1605)
-        ));
+        libroRepository.save(new Libro(null, "Cien Años de Soledad", "Gabriel García Márquez", "978-0307474728", 1967));
+        libroRepository.save(new Libro(null, "Clean Code", "Robert C. Martin", "978-0132350884", 2008));
+        libroRepository.save(new Libro(null, "El Quijote", "Miguel de Cervantes", "978-8424116286", 1605));
     }
 
     private void crearAdministrador() {

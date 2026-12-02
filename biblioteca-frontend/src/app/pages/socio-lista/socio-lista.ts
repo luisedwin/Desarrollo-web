@@ -29,11 +29,6 @@ export class SocioLista implements OnInit {
   protected readonly totalActivos = computed(() => this.socios().filter((s) => s.activo).length);
   protected readonly totalInactivos = computed(() => this.socios().filter((s) => !s.activo).length);
 
-  protected readonly porcentajeActivos = computed(() => {
-    const total = this.totalSocios();
-    return total ? Math.round((this.totalActivos() / total) * 100) : 0;
-  });
-
   protected readonly sociosFiltrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
     const filtro = this.filtroActivo();

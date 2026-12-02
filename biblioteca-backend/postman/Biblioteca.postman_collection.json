@@ -1,0 +1,358 @@
+{
+  "info": {
+    "name": "API Biblioteca",
+    "description": "Colección de pruebas de la API REST de la Biblioteca (Spring Boot + JWT).\n\nUso:\n1. Ajusta la variable baseUrl (local: http://localhost:8080; producción: la URL de Render).\n2. Ejecuta 'Auth > Login admin': guarda el token automáticamente en la variable {{token}}.\n3. El resto de peticiones usan ese token (Authorization: Bearer).\n\nPuedes ejecutar toda la colección con el Collection Runner: cada petición tiene tests que verifican el código de respuesta.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminEmail", "value": "admin@biblioteca.com" },
+    { "key": "adminPassword", "value": "admin1234" },
+    { "key": "token", "value": "" },
+    { "key": "libroId", "value": "1" },
+    { "key": "ejemplarId", "value": "" },
+    { "key": "socioId", "value": "" },
+    { "key": "prestamoId", "value": "" },
+    { "key": "usuarioId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Estado del servicio",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/salud"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('La API responde 200', () => pm.response.to.have.status(200));",
+            "pm.test('Estado ok', () => pm.expect(pm.response.json().estado).to.eql('ok'));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Login correcto (200)', () => pm.response.to.have.status(200));",
+            "const datos = pm.response.json();",
+            "pm.test('Devuelve un token JWT', () => pm.expect(datos.token).to.be.a('string'));",
+            "pm.test('El rol es ADMIN', () => pm.expect(datos.rol).to.eql('ADMIN'));",
+            "pm.collectionVariables.set('token', datos.token);"
+          ] } }]
+        },
+        {
+          "name": "Login con contraseña incorrecta (401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"incorrecta\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Rechaza credenciales inválidas (401)', () => pm.response.to.have.status(401));"
+          ] } }]
+        },
+        {
+          "name": "Registro de lector",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/registro",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Postman\",\n  \"apellido\": \"Lector\",\n  \"documento\": \"{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefono\": \"999888777\",\n  \"password\": \"lector-postman-1\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Cuenta creada (201)', () => pm.response.to.have.status(201));",
+            "pm.test('El rol es USUARIO', () => pm.expect(pm.response.json().rol).to.eql('USUARIO'));"
+          ] } }]
+        },
+        {
+          "name": "Usuario actual (yo)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/yo" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        },
+        {
+          "name": "Sin token (401)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/libros" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Sin token no hay acceso (401)', () => pm.response.to.have.status(401));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Libros",
+      "item": [
+        {
+          "name": "Listar libros",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/libros" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ] } }]
+        },
+        {
+          "name": "Crear libro",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/libros",
+            "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Rayuela\",\n  \"autor\": \"Julio Cortázar\",\n  \"isbn\": \"978-{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"anioPublicacion\": 1963\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Creado (201)', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('libroId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Obtener libro",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/libros/{{libroId}}" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        },
+        {
+          "name": "Actualizar libro",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/libros/{{libroId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Rayuela (edición conmemorativa)\",\n  \"autor\": \"Julio Cortázar\",\n  \"isbn\": null,\n  \"anioPublicacion\": 1963\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        },
+        {
+          "name": "Libro inexistente (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/libros/999999" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Ejemplares",
+      "item": [
+        {
+          "name": "Crear ejemplar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/ejemplares",
+            "body": { "mode": "raw", "raw": "{\n  \"libroId\": {{libroId}},\n  \"codigo\": \"PM-{{$randomInt}}{{$randomInt}}\",\n  \"estado\": \"DISPONIBLE\",\n  \"ubicacion\": \"Estante P1\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Creado (201)', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('ejemplarId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Listar ejemplares disponibles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ejemplares?estado=DISPONIBLE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "ejemplares"],
+              "query": [{ "key": "estado", "value": "DISPONIBLE" }]
+            }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Todos están disponibles', () => pm.response.json().forEach(e => pm.expect(e.estado).to.eql('DISPONIBLE')));"
+          ] } }]
+        },
+        {
+          "name": "Actualizar ejemplar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/ejemplares/{{ejemplarId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"libroId\": {{libroId}},\n  \"codigo\": \"PM-EDIT-{{$randomInt}}\",\n  \"estado\": \"DISPONIBLE\",\n  \"ubicacion\": \"Estante P2\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Socios",
+      "item": [
+        {
+          "name": "Listar socios",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/socios" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        },
+        {
+          "name": "Crear socio",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/socios",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Carla\",\n  \"apellido\": \"Postman\",\n  \"documento\": \"{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefono\": \"955444333\",\n  \"activo\": true\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Creado (201)', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('socioId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Actualizar socio",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/socios/{{socioId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Carla\",\n  \"apellido\": \"Postman Editada\",\n  \"documento\": \"{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"email\": null,\n  \"telefono\": \"955444333\",\n  \"activo\": true\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Préstamos",
+      "item": [
+        {
+          "name": "Registrar préstamo",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": [
+              "const fecha = new Date(); fecha.setDate(fecha.getDate() + 14);",
+              "pm.collectionVariables.set('fechaDevolucion', fecha.toISOString().slice(0, 10));"
+            ] } },
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Creado (201)', () => pm.response.to.have.status(201));",
+              "pm.test('Ejemplar pasa a PRESTADO', () => pm.expect(pm.response.json().ejemplar.estado).to.eql('PRESTADO'));",
+              "pm.collectionVariables.set('prestamoId', pm.response.json().id);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/prestamos",
+            "body": { "mode": "raw", "raw": "{\n  \"ejemplarId\": {{ejemplarId}},\n  \"socioId\": {{socioId}},\n  \"fechaDevolucionPrevista\": \"{{fechaDevolucion}}\"\n}" }
+          }
+        },
+        {
+          "name": "Prestar el mismo ejemplar otra vez (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/prestamos",
+            "body": { "mode": "raw", "raw": "{\n  \"ejemplarId\": {{ejemplarId}},\n  \"socioId\": {{socioId}},\n  \"fechaDevolucionPrevista\": \"{{fechaDevolucion}}\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Conflicto: el ejemplar no está disponible (409)', () => pm.response.to.have.status(409));"
+          ] } }]
+        },
+        {
+          "name": "Listar préstamos activos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/prestamos?activos=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "prestamos"],
+              "query": [{ "key": "activos", "value": "true" }]
+            }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        },
+        {
+          "name": "Registrar devolución",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/prestamos/{{prestamoId}}/devolucion" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Estado DEVUELTO', () => pm.expect(pm.response.json().estado).to.eql('DEVUELTO'));"
+          ] } }]
+        },
+        {
+          "name": "Mis préstamos (usuario actual)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/prestamos/mios" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Panel",
+      "item": [
+        {
+          "name": "Resumen del panel",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/dashboard" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Incluye indicadores', () => pm.expect(pm.response.json()).to.have.property('prestamosActivos'));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Usuarios y roles",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/usuarios" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('No expone contraseñas', () => pm.response.json().forEach(u => pm.expect(u).to.not.have.property('passwordHash')));"
+          ] } }]
+        },
+        {
+          "name": "Crear bibliotecario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/usuarios",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"bibliotecario-1\",\n  \"rol\": \"BIBLIOTECARIO\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Creado (201)', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
+          ] } }]
+        },
+        {
+          "name": "Desactivar cuenta",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"activo\": false\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Queda desactivada', () => pm.expect(pm.response.json().activo).to.eql(false));"
+          ] } }]
+        }
+      ]
+    }
+  ]
+}

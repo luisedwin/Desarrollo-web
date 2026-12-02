@@ -1,20 +1,14 @@
 <div class="catalogo-wrapper anim-fade">
 
-  <!-- Hero Ejecutivo -->
+  <!-- Encabezado compacto -->
   <section class="page-hero">
     <div class="page-hero-texto">
       <div class="hero-tag">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <rect width="7" height="9" x="3" y="3" rx="1"></rect>
-          <rect width="7" height="5" x="14" y="3" rx="1"></rect>
-          <rect width="7" height="9" x="14" y="12" rx="1"></rect>
-          <rect width="7" height="5" x="3" y="16" rx="1"></rect>
-        </svg>
-        <span>CENTRO DE CONTROL · {{ fechaHoyTexto.toUpperCase() }}</span>
+        <span>{{ fechaHoyTexto }}</span>
       </div>
-      <h1>Panel Ejecutivo</h1>
+      <h1>Panel de Administración</h1>
       <p class="catalogo-sub">
-        Visión consolidada del acervo bibliográfico, estado de inventario físico, comunidad de lectores y circulación activa.
+        Resumen general de libros, copias físicas, socios y préstamos activos.
       </p>
     </div>
 
@@ -24,7 +18,7 @@
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
-        <span>Nuevo Préstamo</span>
+        <span>Nuevo préstamo</span>
       </a>
       <a routerLink="/libros/nuevo" class="btn">
         <span>+ Libro</span>

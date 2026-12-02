@@ -1,0 +1,49 @@
+# Levanta el sistema completo con un solo comando:   docker compose up --build
+#   Frontend (Angular + Nginx): http://localhost:8081
+#   Backend  (Spring Boot):     http://localhost:8080/swagger-ui.html
+#   PostgreSQL:                 localhost:5434 (usuario postgres)
+# Los valores por defecto sirven para probar en local; en producción usa variables propias.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: biblioteca
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biblioteca}
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+      # Crea las tablas y los datos de ejemplo la primera vez que arranca
+      - ./biblioteca-backend/database/postgresql/02_tablas.sql:/docker-entrypoint-initdb.d/02_tablas.sql:ro
+    ports:
+      - "5434:5432"   # 5432 y 5433 ya los usan tus PostgreSQL instalados
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d biblioteca"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./biblioteca-backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/biblioteca
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-biblioteca}
+      JWT_SECRET: ${JWT_SECRET:-clave-solo-para-docker-local-cambiala-en-produccion}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@biblioteca.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./biblioteca-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  datos-postgres:

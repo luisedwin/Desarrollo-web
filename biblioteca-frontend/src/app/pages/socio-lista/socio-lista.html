@@ -1,76 +1,28 @@
 <div class="catalogo-wrapper anim-fade">
 
-  <!-- Hero Editorial -->
+  <!-- Encabezado compacto -->
   <section class="page-hero">
     <div class="page-hero-texto">
-      <div class="hero-tag">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
-        <span>PADRÓN DE COMUNIDAD LECTORA</span>
+      <h1>Socios</h1>
+      <div class="inline-stats">
+        <span><strong>{{ totalSocios() }}</strong> registrados</span>
+        <span class="inline-stats-sep">·</span>
+        <span><strong>{{ totalActivos() }}</strong> activos</span>
+        @if (totalInactivos() > 0) {
+          <span class="inline-stats-sep">·</span>
+          <span><strong>{{ totalInactivos() }}</strong> inactivos</span>
+        }
       </div>
-      <h1>Directorio de Socios</h1>
-      <p class="catalogo-sub">
-        Administración de miembros acreditados, documentación de identidad, canales de contacto y vigencia de membresía.
-      </p>
     </div>
 
     <div class="page-hero-acciones">
       <a routerLink="/socios/nuevo" class="btn btn-dorado btn-nuevo">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
-        <span>Registrar Socio</span>
+        <span>Registrar socio</span>
       </a>
-    </div>
-  </section>
-
-  <!-- Métricas -->
-  <section class="metricas-grid">
-    <div class="metrica-card">
-      <div class="metrica-icono icono-gold">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
-      </div>
-      <div class="metrica-datos">
-        <span class="metrica-valor">{{ totalSocios() }}</span>
-        <span class="metrica-label">Lectores Registrados</span>
-      </div>
-    </div>
-
-    <div class="metrica-card">
-      <div class="metrica-icono icono-green">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-        </svg>
-      </div>
-      <div class="metrica-datos">
-        <span class="metrica-valor">{{ totalActivos() }}</span>
-        <span class="metrica-label">Membresías Activas ({{ porcentajeActivos() }}%)</span>
-      </div>
-    </div>
-
-    <div class="metrica-card">
-      <div class="metrica-icono icono-amber">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="10" y1="15" x2="10" y2="9"></line>
-          <line x1="14" y1="15" x2="14" y2="9"></line>
-        </svg>
-      </div>
-      <div class="metrica-datos">
-        <span class="metrica-valor">{{ totalInactivos() }}</span>
-        <span class="metrica-label">Cuentas Inactivas</span>
-      </div>
     </div>
   </section>
 

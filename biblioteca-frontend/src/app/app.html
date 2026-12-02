@@ -36,13 +36,13 @@
             </svg>
             <span>Catálogo</span>
           </a>
-          <a routerLink="/ejemplares" routerLinkActive="activo" class="nav-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
-            </svg>
-            <span>Ejemplares</span>
-          </a>
           @if (auth.esAdmin()) {
+            <a routerLink="/ejemplares" routerLinkActive="activo" class="nav-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+              </svg>
+              <span>Ejemplares</span>
+            </a>
             <a routerLink="/socios" routerLinkActive="activo" class="nav-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
@@ -164,11 +164,9 @@
     <div class="pie-contenedor">
       <div class="pie-marca">
         <span class="pie-dot"></span>
-        <span><strong>Athenaeum</strong> · Colección San Lorenzo</span>
+        <span><strong>Athenaeum</strong> · Biblioteca Virtual</span>
       </div>
       <div class="pie-meta">
-        <span>Sistema Integral de Gestión Bibliotecaria</span>
-        <span class="pie-sep">·</span>
         <span>© {{ anioActual }}</span>
       </div>
     </div>
